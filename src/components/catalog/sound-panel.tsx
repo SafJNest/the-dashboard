@@ -14,6 +14,7 @@ import { SoundWave } from '../sounds/sound-wave';
 import { AddToBoard } from './add-to-board';
 import { SearchContext } from './catalog-context';
 import { loadComments, recordPlay, voteSound } from './catalog-server';
+import { PlayerDockContext } from './player-dock';
 import { CommentsSkeleton, FactsSkeleton } from './catalog-states';
 import { Comments } from './comments';
 import { CopyCommand, CopyLink } from './copy-buttons';
@@ -39,7 +40,7 @@ const GREET_FAILED = 'Your greet could not be saved. Please try again.';
 const COMMENTS_FAILED = 'Comments could not be loaded. Please try again.';
 const DATE_FORMAT: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' };
 
-const LoaderComments = component$<{ live: SoundCard | null; soundId: string; loginHref: string; signedIn: boolean }>(({ live, soundId, loginHref, signedIn }) => {
+export const LoaderComments = component$<{ live: SoundCard | null; soundId: string; loginHref: string; signedIn: boolean }>(({ live, soundId, loginHref, signedIn }) => {
   const loader = useSoundComments();
   const value = peekValue(loader);
   const current = value?.soundId === soundId ? value : undefined;
@@ -73,7 +74,7 @@ export const LazyComments = component$<{ kind: 'sound' | 'soundboard'; id: strin
   );
 });
 
-const GlobalGreet = component$<{ soundId: string; greetId: string | null; signedIn: boolean; loginHref: string }>(({ soundId, greetId, signedIn, loginHref }) => {
+export const GlobalGreet = component$<{ soundId: string; greetId: string | null; signedIn: boolean; loginHref: string }>(({ soundId, greetId, signedIn, loginHref }) => {
   const action = useGlobalGreet();
   const saved = useSignal<string | null | undefined>(undefined);
   const gate = useSignal(false);
@@ -106,6 +107,7 @@ const GlobalGreet = component$<{ soundId: string; greetId: string | null; signed
 export const SoundPanel = component$<SoundPanelProps>(({ sound, live, mode, signedIn, loginHref, greetId = null, uploadedIn = null, comments }) => {
   const search = useContext(SearchContext);
   const player = useContext(SoundPlayerContext);
+  const dock = useContext(PlayerDockContext, null);
   const panel = useSignal<HTMLElement>();
   const playbackId = useSignal<string | null>(null);
   const voted = useSignal<SoundVoteResult | null>(null);
@@ -123,7 +125,7 @@ export const SoundPanel = component$<SoundPanelProps>(({ sound, live, mode, sign
     const started = track(() => player.state.soundId === sound.id && player.state.playing);
     const ended = track(() => player.state.soundId === sound.id && player.state.ended);
     ended && (playbackId.value = null);
-    if ( mode === 'owner' || !started || playbackId.value ) { return; }
+    if ( mode !== 'server' || !started || playbackId.value ) { return; }
     playbackId.value = crypto.randomUUID();
     recordPlay(sound.id, playbackId.value, null).then(
       (result) => !result.ok && console.error('[SoundPanel] Play not recorded.', result.message),
@@ -171,10 +173,10 @@ export const SoundPanel = component$<SoundPanelProps>(({ sound, live, mode, sign
           </div>
         </div>
         <div class="sound-card__player">
-          <button type="button" class="play play--lg" aria-label={`${playing ? 'Pause' : 'Play'} ${sound.name}`} aria-busy={current && player.state.loading} disabled={!sound.audioUrl} onClick$={() => player.toggle$(sound.id, sound.audioUrl)}>
+          <button type="button" class="play play--lg" aria-label={`${playing ? 'Pause' : 'Play'} ${sound.name}`} aria-busy={current && player.state.loading} disabled={!sound.audioUrl} onClick$={() => (dock ? dock.play$(sound) : player.toggle$(sound.id, sound.audioUrl))}>
             <Icon name={playing ? 'pause' : 'play'} />
           </button>
-          <SoundWave key={sound.id} soundId={sound.id} url={sound.audioUrl} />
+          <SoundWave key={sound.id} soundId={sound.id} url={sound.audioUrl} onSeek$={dock ? $((time: number) => dock.seek$(sound, time)) : undefined} />
           <span class="caption catalog-length">{formatLength(sound.durationMs)}</span>
         </div>
         {player.state.failed === sound.id && <p class="callout callout--danger" role="alert">This sound could not be played.</p>}
@@ -219,8 +221,9 @@ export const SoundPanel = component$<SoundPanelProps>(({ sound, live, mode, sign
             {sound.tags.map((tag) => (
               <Link key={tag.id} href={`${SOUNDS_PATH}/`} class="catalog-tag" prefetchData="off" onClick$={() => {
                 search.tag = tag.name;
-                search.submitted = '';
-                search.query = '';
+                search.submitted = null;
+                search.query = `#${tag.name}`;
+                search.type = 'all';
               }}>#{tag.name}</Link>
             ))}
           </div>

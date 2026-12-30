@@ -1,6 +1,7 @@
-import { component$, useStyles$ } from '@qwik.dev/core';
+import { component$, Slot, useContext, useStyles$ } from '@qwik.dev/core';
 import { Link, useLocation } from '@qwik.dev/router';
 import { SOUNDS_PATH } from '../../lib/catalog';
+import { resetSearch, SearchContext } from '../catalog/catalog-context';
 import { AccountMenu } from '../dashboard/account-menu';
 import type { DashboardGuild } from '../dashboard/servers';
 import { HexMark } from '../hex-mark/hex-mark';
@@ -20,6 +21,7 @@ const navItems = [
 export const SiteHeader = component$<SiteHeaderProps>(({ inviteUrl, account = null, signedIn = false }) => {
   useStyles$(styles);
   const location = useLocation();
+  const search = useContext(SearchContext);
 
   return (
     <header class="site-header">
@@ -27,10 +29,11 @@ export const SiteHeader = component$<SiteHeaderProps>(({ inviteUrl, account = nu
         <HexMark />
         Beebot
       </Link>
+      <Slot />
       <div class="site-header__end">
         <nav class="site-header__nav" aria-label="Main">
           {navItems.map((item) => (
-            <Link key={item.href} href={item.href} class="site-header__link" aria-current={location.url.pathname.startsWith(item.href) ? 'page' : undefined}>
+            <Link key={item.href} href={item.href} class="site-header__link" aria-current={location.url.pathname.startsWith(item.href) ? 'page' : undefined} onClick$={() => resetSearch(search)}>
               {item.label}
             </Link>
           ))}

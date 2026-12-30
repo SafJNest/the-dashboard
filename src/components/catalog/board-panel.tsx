@@ -1,4 +1,4 @@
-import { $, component$, Slot, useSignal, useVisibleTask$ } from '@qwik.dev/core';
+import { $, component$, Slot, useContext, useSignal, useVisibleTask$ } from '@qwik.dev/core';
 import { boardPath, creatorPath } from '../../lib/catalog';
 import { useBoardComments } from '../../lib/catalog-loaders';
 import { peekValue } from '../../lib/loader-value';
@@ -9,6 +9,7 @@ import { Icon } from '../dashboard/icons';
 import { BoardKeys } from '../soundboards/board-keys';
 import { LoadError } from '../sounds/library-states';
 import { boardKeysLabel, BoardThumb } from './board-items';
+import { SoundPlayerContext } from '../sounds/sound-player';
 import { recordPlay, voteBoard } from './catalog-server';
 import { CommentsSkeleton } from './catalog-states';
 import { Comments } from './comments';
@@ -81,6 +82,7 @@ interface BoardPanelProps {
 
 export const BoardPanel = component$<BoardPanelProps>(({ detail, mode, owner, viewerId, signedIn, loginHref }) => {
   const { board, sounds } = detail;
+  const player = useContext(SoundPlayerContext, null);
   const voted = useSignal<BoardVoteResult | null>(null);
   const voting = useSignal(false);
   const gate = useSignal(false);
@@ -103,6 +105,7 @@ export const BoardPanel = component$<BoardPanelProps>(({ detail, mode, owner, vi
   });
 
   const played = $((soundId: string) => {
+    player?.audio.value?.pause();
     recordPlay(soundId, crypto.randomUUID(), board.id).then(
       (result) => !result.ok && console.error('[BoardPanel] Play not recorded.', result.message),
       (failure: unknown) => console.error('[BoardPanel] Play not recorded.', failure),

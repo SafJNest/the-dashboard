@@ -1,6 +1,7 @@
 import { routeLoader$ } from '@qwik.dev/router';
 import { loadFailure } from './beebot.server';
 import { CatalogClient } from './beebot/catalog.server';
+import { SimilarSounds } from './beebot/similar.server';
 import { Soundboards } from './soundboards';
 import { SOUND_ID } from './sounds';
 
@@ -15,6 +16,12 @@ export const useSoundCard = routeLoader$(async (event) => {
   const result = await new CatalogClient(event).sound(soundId);
   return result.ok ? { soundId, sound: result.data } : { ...loadFailure(event, result), soundId };
 }, FRESH_LOADER);
+
+export const useSimilarSounds = routeLoader$(async (event) => {
+  const { soundId } = event.params;
+  const { sound } = await event.resolveValue(useSoundCard);
+  return { soundId, items: sound ? await new SimilarSounds(new CatalogClient(event)).related(sound) : [] };
+}, CACHED_LOADER);
 
 export const useSoundComments = routeLoader$(async (event) => {
   const { soundId } = event.params;

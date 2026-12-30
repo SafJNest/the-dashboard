@@ -15,6 +15,22 @@ export const CopyCommand = component$<{ command: string }>(({ command }) => {
   );
 });
 
+export const CommandBox = component$<{ command: string }>(({ command }) => {
+  const copied = useSignal<boolean | null>(null);
+  const label = copied.value === null ? 'Copy' : copied.value ? 'Copied' : COPY_FAILED;
+  return (
+    <div class="command-box">
+      <div>
+        <p>Play it in your voice channel</p>
+        <code>{command}</code>
+      </div>
+      <button type="button" class="button button--primary" aria-label={`${label} ${command}`} onClick$={async () => {
+        copied.value = await navigator.clipboard.writeText(command).then(() => true, () => false);
+      }}>{label}</button>
+    </div>
+  );
+});
+
 export const CopyLink = component$<{ path: string }>(({ path }) => {
   const copied = useSignal<boolean | null>(null);
   const title = copied.value === null ? 'Copy link' : copied.value ? 'Link copied' : COPY_FAILED;

@@ -26,21 +26,6 @@ export function RowsSkeleton({ label }: { label: string }) {
   );
 }
 
-export function TilesSkeleton() {
-  return (
-    <div class="catalog-grid" aria-busy="true">
-      <span class="visually-hidden" role="status">Loading trending sounds</span>
-      {PLACEHOLDERS.map((tile) => (
-        <div key={tile} class="catalog-tile" aria-hidden="true">
-          <span class="sound-thumb sound-thumb--fill" />
-          <Skeleton width="70%" />
-          <Skeleton width="45%" height="0.5rem" />
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function TagsSkeleton() {
   return (
     <div class="catalog-filters__tags" aria-busy="true">

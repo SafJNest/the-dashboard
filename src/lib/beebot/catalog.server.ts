@@ -18,6 +18,7 @@ import {
   parseSuggestions,
   NOT_FOUND_STATUS,
   QUERY_MAX,
+  type BoardCardPage,
   type BoardFilters,
   type CatalogFilters,
   type CatalogPage,
@@ -115,7 +116,18 @@ export class CatalogClient {
     return this.send('public', 'GET', withQuery(ENDPOINTS.publicSoundboards, boardQuery(filters)), undefined, Soundboards.parsePage, CatalogClient.BOARDS_UNAVAILABLE);
   }
 
-  soundSuggestions(query: string): Promise<CatalogResult<Omit<Suggestions, 'boards'>>> {
+  async boardCards(filters: BoardFilters): Promise<CatalogResult<BoardCardPage>> {
+    const page = await this.soundboards(filters);
+    if ( !page.ok ) { return page; }
+    const items = await Promise.all(page.data.items.map(async (board) => {
+      const detail = await this.soundboard(board.id);
+      !detail.ok && console.error(`[Beebot] Soundboard ${board.id} keys unavailable: ${detail.code}`);
+      return { board, sounds: detail.ok ? detail.data.sounds : [] };
+    }));
+    return { ok: true, data: { items, nextCursor: page.data.nextCursor } };
+  }
+
+  soundSuggestions(query: string): Promise<CatalogResult<Pick<Suggestions, 'sounds' | 'tags'>>> {
     const q = query.trim().slice(0, QUERY_MAX);
     return this.send('public', 'GET', withQuery(ENDPOINTS.publicSuggestions, { q }), undefined, parseSuggestions);
   }
@@ -127,7 +139,7 @@ export class CatalogClient {
     ]);
     if ( !sounds.ok ) { return sounds; }
     !boards.ok && console.error(`[Beebot] Soundboard suggestions unavailable: ${boards.code}`);
-    return { ok: true, data: { ...sounds.data, boards: boards.ok ? boards.data.items : [] } };
+    return { ok: true, data: { ...sounds.data, exact: sounds.data.sounds.length > 0, boards: boards.ok ? boards.data.items : [] } };
   }
 
   sound(soundId: string): Promise<CatalogResult<SoundCard>> {

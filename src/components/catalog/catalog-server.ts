@@ -1,14 +1,23 @@
 import { server$ } from '@qwik.dev/router';
 import { CatalogClient } from '../../lib/beebot/catalog.server';
-import type { BoardFilters, CatalogFilters, CatalogVote, CommentQuery, CommentTarget } from '../../lib/catalog';
+import { SimilarSounds } from '../../lib/beebot/similar.server';
+import type { BoardFilters, CatalogFilters, CatalogVote, CommentQuery, CommentTarget, SoundCard } from '../../lib/catalog';
 import type { BoardVote } from '../../lib/soundboards';
 
 export const searchSounds = server$(function (filters: CatalogFilters) {
   return new CatalogClient(this).sounds(filters);
 });
 
+export const findSounds = server$(function (filters: CatalogFilters) {
+  return new SimilarSounds(new CatalogClient(this)).search(filters);
+});
+
+export const loadRelated = server$(function (sound: SoundCard) {
+  return new SimilarSounds(new CatalogClient(this)).related(sound);
+});
+
 export const searchBoards = server$(function (filters: BoardFilters) {
-  return new CatalogClient(this).soundboards(filters);
+  return new CatalogClient(this).boardCards(filters);
 });
 
 export const loadPopularTags = server$(async function () {
@@ -17,7 +26,7 @@ export const loadPopularTags = server$(async function () {
 });
 
 export const suggestSounds = server$(function (query: string) {
-  return new CatalogClient(this).suggestions(query);
+  return new SimilarSounds(new CatalogClient(this)).suggestions(query);
 });
 
 export const listMyBoards = server$(function () {

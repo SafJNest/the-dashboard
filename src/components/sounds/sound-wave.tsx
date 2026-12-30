@@ -1,4 +1,4 @@
-import { component$, noSerialize, useContext, useSignal, useStyles$, useTask$, useVisibleTask$, type NoSerialize } from '@qwik.dev/core';
+import { component$, noSerialize, useContext, useSignal, useStyles$, useTask$, useVisibleTask$, type NoSerialize, type QRL } from '@qwik.dev/core';
 import type WaveSurfer from 'wavesurfer.js';
 import { Skeleton } from '../skeleton/skeleton';
 import { SoundPlayerContext } from './sound-player';
@@ -11,12 +11,18 @@ const CURSOR_WIDTH = 2;
 
 type WaveState = 'loading' | 'ready' | 'failed';
 
+interface SoundWaveProps {
+  soundId: string;
+  url: string | null;
+  onSeek$?: QRL<(time: number) => void>;
+}
+
 interface Waveform {
   wave: WaveSurfer;
   ownMedia: HTMLAudioElement;
 }
 
-export const SoundWave = component$<{ soundId: string; url: string | null }>(({ soundId, url }) => {
+export const SoundWave = component$<SoundWaveProps>(({ soundId, url, onSeek$ }) => {
   useStyles$(styles);
   const player = useContext(SoundPlayerContext);
   const surface = useSignal<HTMLDivElement>();
@@ -59,7 +65,7 @@ export const SoundWave = component$<{ soundId: string; url: string | null }>(({ 
       dragToSeek: true,
     });
     waveform.value = noSerialize({ wave, ownMedia });
-    wave.on('interaction', (time) => player.seek$(soundId, url, time));
+    wave.on('interaction', (time) => (onSeek$ ? onSeek$(time) : player.seek$(soundId, url, time)));
     wave.on('ready', () => (state.value = 'ready'));
     await wave.loadBlob(blob).catch(fail);
   }, { strategy: 'document-ready' });

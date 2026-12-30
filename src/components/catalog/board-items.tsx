@@ -1,16 +1,15 @@
-import { component$, useContext } from '@qwik.dev/core';
+import { component$ } from '@qwik.dev/core';
 import { Link } from '@qwik.dev/router';
 import { formatCompact } from '../../lib/sound-stats';
 import { Soundboards, type Soundboard } from '../../lib/soundboards';
 import { Icon } from '../dashboard/icons';
-import { SearchContext } from './catalog-context';
 import { Highlight } from './sound-items';
 
 const KEY_ROWS = [10, 9, 7];
 
 interface BoardThumbProps {
   board: Pick<Soundboard, 'thumbnailUrl'>;
-  size?: 'sm' | 'lg' | 'fill';
+  size?: 'sm' | 'lg';
 }
 
 export function BoardThumb({ board, size }: BoardThumbProps) {
@@ -71,22 +70,6 @@ export const BoardRow = component$<BoardRowProps>(({ board, href, current, viewe
         <span><Icon name="heart" />{formatCompact(board.likes)}</span>
       </span>
     </div>
-  );
-});
-
-export const BoardTile = component$<{ board: Soundboard; href: string }>(({ board, href }) => {
-  const search = useContext(SearchContext);
-  const count = board.soundCount === null ? '' : ` · ${board.soundCount} sounds`;
-  return (
-    <Link href={href} class="catalog-tile" prefetchData="off" scroll={false} onClick$={() => (search.preview = null)}>
-      <BoardThumb board={board} size="fill" />
-      <span class="catalog-name">{board.name}</span>
-      <span class="catalog-who">
-        <Icon name="soundboards" />
-        <span>Soundboard{count}</span>
-      </span>
-      <span class="caption">{formatCompact(board.plays)} plays · {formatCompact(board.likes)} likes</span>
-    </Link>
   );
 });
 

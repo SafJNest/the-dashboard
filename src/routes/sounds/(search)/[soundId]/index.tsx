@@ -1,8 +1,9 @@
+import { component$ } from '@qwik.dev/core';
 import { SoundRoute, soundHead } from '../../../../components/catalog/sound-route';
-import { useSoundCard, useSoundComments } from '../../../../lib/catalog-loaders';
+import { useSimilarSounds, useSoundCard, useSoundComments } from '../../../../lib/catalog-loaders';
 
-export { useSoundCard, useSoundComments };
+export { useSimilarSounds, useSoundCard, useSoundComments };
 
-export default SoundRoute;
+export default component$(() => <SoundRoute page />);
 
 export const head = soundHead;

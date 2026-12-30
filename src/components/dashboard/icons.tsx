@@ -94,6 +94,8 @@ const ICONS = {
   ),
   play: <path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="none" />,
   pause: <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none" />,
+  previous: <path d="M19 5v14L9 12zM5 5h2.5v14H5z" fill="currentColor" stroke="none" />,
+  next: <path d="M5 5v14l10-7zM16.5 5H19v14h-2.5z" fill="currentColor" stroke="none" />,
   heart: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
   dislike: <path d="M17 3h3v11h-3zM17 14l-4 7a2.5 2.5 0 0 1-2.5-3l.7-3H5.6a2 2 0 0 1-2-2.4l1.4-7A2 2 0 0 1 7 3h10" />,
   greet: <path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" />,

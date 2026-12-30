@@ -8,9 +8,11 @@ import { useSoundsSite, useViewer } from '../../routes/sounds/layout';
 import { LoadError } from '../sounds/library-states';
 import { SearchContext } from './catalog-context';
 import { PanelSkeleton } from './catalog-states';
+import { BackLink } from './back-link';
+import { SoundPage } from './sound-page';
 import { SoundPanel } from './sound-panel';
 
-export const SoundRoute = component$(() => {
+export const SoundRoute = component$<{ page?: boolean }>(({ page = false }) => {
   const site = useSoundsSite();
   const viewer = peekValue(useViewer());
   const loader = useSoundCard();
@@ -21,13 +23,20 @@ export const SoundRoute = component$(() => {
 
   if (current?.failed) {
     const retry = current.status === NOT_FOUND_STATUS ? undefined : $(() => loader.invalidate());
-    return <div class="catalog-panel__body"><LoadError message={current.message} retrying={loader.pending} onRetry$={retry} /></div>;
+    return (
+      <div class={page ? 'item' : 'catalog-panel__body'}>
+        {page && <BackLink />}
+        <LoadError message={current.message} retrying={loader.pending} onRetry$={retry} />
+      </div>
+    );
   }
 
   const live = current?.sound ?? null;
   const sound = live ?? (search.preview?.id === soundId ? search.preview : null);
   if ( !sound ) { return <PanelSkeleton />; }
-  return <SoundPanel key={soundId} sound={sound} live={live} mode="public" comments="loader" loginHref={site.value.loginHref} signedIn={viewer?.signedIn ?? true} greetId={viewer?.profile?.globalGreetId ?? null} />;
+  const shared = { sound, live, loginHref: site.value.loginHref, signedIn: viewer?.signedIn ?? true, greetId: viewer?.profile?.globalGreetId ?? null };
+  if ( page ) { return <SoundPage key={soundId} {...shared} />; }
+  return <SoundPanel key={soundId} {...shared} mode="public" comments="loader" />;
 });
 
 export const soundHead: DocumentHead = ({ resolveValue, url }) => {

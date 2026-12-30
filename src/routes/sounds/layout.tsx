@@ -1,6 +1,8 @@
 import { component$, Slot, useStyles$ } from '@qwik.dev/core';
-import { routeAction$, routeLoader$, type RequestHandler } from '@qwik.dev/router';
+import { routeAction$, routeLoader$, useLocation, type RequestHandler } from '@qwik.dev/router';
 import { BeeDefs } from '../../components/bee/bee-defs';
+import { PlayerBar, PlayerDock } from '../../components/catalog/player-dock';
+import { SearchBox } from '../../components/catalog/search-box';
 import { SiteFooter } from '../../components/site-footer/site-footer';
 import { SiteHeader } from '../../components/site-header/site-header';
 import { SoundPlayer } from '../../components/sounds/sound-player';
@@ -11,6 +13,7 @@ import { discordInviteUrl } from '../../lib/invite';
 import { peekValue } from '../../lib/loader-value';
 import { SOUND_ID } from '../../lib/sounds';
 import catalogStyles from '../../components/catalog/catalog.css?inline';
+import exploreStyles from '../../components/catalog/explore.css?inline';
 import siteStyles from '../(site)/site.css?inline';
 
 const GREET_FAILED = 'Beebot could not use this sound as your greet.';
@@ -53,21 +56,31 @@ export const useGlobalGreet = routeAction$(async (form, event): Promise<GreetRes
 export default component$(() => {
   useStyles$(siteStyles);
   useStyles$(catalogStyles);
+  useStyles$(exploreStyles);
   const site = useSoundsSite();
+  const location = useLocation();
   const viewer = peekValue(useViewer());
 
+  const signedIn = viewer?.signedIn ?? true;
+
   return (
-    <div class="site">
+    <div class="site site--sounds" aria-busy={location.isNavigating}>
+      <span class="visually-hidden" role="status">{location.isNavigating ? 'Loading page' : ''}</span>
       <BeeDefs />
-      <div class="site__top">
-        <SiteHeader inviteUrl={site.value.inviteUrl} account={viewer?.profile ?? null} signedIn={viewer?.signedIn ?? true} />
-      </div>
-      <main class="catalog-page">
-        <SoundPlayer>
-          <Slot />
-        </SoundPlayer>
-      </main>
-      <SiteFooter />
+      <SoundPlayer>
+        <PlayerDock>
+          <div class="site__top">
+            <SiteHeader inviteUrl={site.value.inviteUrl} account={viewer?.profile ?? null} signedIn={signedIn}>
+              <SearchBox />
+            </SiteHeader>
+          </div>
+          <main class="catalog-page">
+            <Slot />
+          </main>
+          <SiteFooter />
+          <PlayerBar signedIn={signedIn} loginHref={site.value.loginHref} />
+        </PlayerDock>
+      </SoundPlayer>
     </div>
   );
 });

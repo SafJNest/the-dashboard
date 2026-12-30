@@ -19,7 +19,7 @@ export function Highlight({ text, query }: { text: string; query: string }) {
   );
 }
 
-export function SoundThumb({ sound, size }: { sound: Pick<SoundCard, 'imageUrl' | 'name'>; size?: 'sm' | 'lg' | 'fill' }) {
+export function SoundThumb({ sound, size }: { sound: Pick<SoundCard, 'imageUrl' | 'name'>; size?: 'sm' | 'lg' }) {
   return (
     <span class={['sound-thumb', size && `sound-thumb--${size}`]} aria-hidden="true">
       {sound.imageUrl ? <img src={sound.imageUrl} alt="" width={88} height={88} loading="lazy" /> : <Icon name="sounds" />}
@@ -77,20 +77,5 @@ export const SoundRow = component$<SoundRowProps>(({ sound, href, query = '', cu
         <span><Icon name="heart" />{formatCompact(sound.likes)}</span>
       </span>
     </div>
-  );
-});
-
-export const SoundTile = component$<{ sound: SoundCard; href: string }>(({ sound, href }) => {
-  const search = useContext(SearchContext);
-  return (
-    <Link href={href} class="catalog-tile" prefetchData="off" scroll={false} onClick$={() => (search.preview = sound)}>
-      <SoundThumb sound={sound} size="fill" />
-      <span class="catalog-name">{sound.name}</span>
-      <span class="catalog-who">
-        <PersonAvatar user={sound.uploader} size={16} />
-        <span>{sound.uploader.name}</span>
-      </span>
-      <span class="caption">{formatCompact(sound.plays)} plays · {formatCompact(sound.likes)} likes</span>
-    </Link>
   );
 });

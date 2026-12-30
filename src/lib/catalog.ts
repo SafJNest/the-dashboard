@@ -1,5 +1,5 @@
 import type { QueryValue } from './beebot/endpoints';
-import type { Soundboard } from './soundboards';
+import type { BoardSound, Soundboard } from './soundboards';
 import { count, list, number, object, parseTag, parseTagCount, parseUser, text, type Sound, type SoundTag, type SoundUser, type TagCount } from './sounds';
 
 export const CATALOG_SORTS = ['relevance', 'popular', 'newest', 'mostLiked', 'mostDisliked'] as const;
@@ -24,10 +24,13 @@ export const SEARCH_TYPE_LABELS: Record<SearchType, string> = { all: 'All', soun
 export const QUERY_MAX = 255;
 export const COMMENT_MAX = 2000;
 export const CATALOG_PAGE = 20;
+export const SUGGESTED_SOUNDS = 4;
 export const BOARD_SUGGESTIONS = 2;
-export const PREVIEW_SOUNDS = 8;
-export const PREVIEW_BOARDS = 4;
-export const EXPLORE_BOARDS = 6;
+export const PREVIEW_SOUNDS = 7;
+export const PREVIEW_BOARDS = 3;
+export const BOARDS_PAGE = 9;
+export const EXPLORE_SOUNDS = 12;
+export const EXPLORE_LATEST = 6;
 export const IMAGE_MAX_BYTES = 1024 * 1024;
 export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif'];
 export const COMMAND_PREFIX = '/play ';
@@ -67,6 +70,22 @@ export interface CatalogPage {
   nextCursor: string | null;
 }
 
+export interface SoundMatches {
+  items: SoundCard[];
+  nextCursor: string | null;
+  exact: boolean;
+}
+
+export interface BoardCard {
+  board: Soundboard;
+  sounds: BoardSound[];
+}
+
+export interface BoardCardPage {
+  items: BoardCard[];
+  nextCursor: string | null;
+}
+
 export interface Explore {
   popularTags: TagCount[];
   trending: SoundCard[];
@@ -74,6 +93,7 @@ export interface Explore {
 }
 
 export interface Suggestions {
+  exact: boolean;
   sounds: SoundCard[];
   boards: Soundboard[];
   tags: TagCount[];
@@ -283,7 +303,7 @@ export function parseExplore(value: unknown): Explore | null {
   return { popularTags, trending, latest };
 }
 
-export function parseSuggestions(value: unknown): Omit<Suggestions, 'boards'> | null {
+export function parseSuggestions(value: unknown): Pick<Suggestions, 'sounds' | 'tags'> | null {
   const suggestions = object(value);
   const sounds = list(suggestions?.sounds, parseSoundCard);
   const tags = list(suggestions?.tags, parseTagCount);

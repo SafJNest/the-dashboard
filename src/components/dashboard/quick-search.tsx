@@ -87,7 +87,7 @@ export const QuickSearch = component$(() => {
         </form>
         {typed && results ? (
           <div class="quick-search__results" role="listbox" aria-label="Suggestions">
-            {results.sounds.length > 0 && <p class="suggest__group">Sounds</p>}
+            {results.sounds.length > 0 && <p class="suggest__group">{results.exact ? 'Sounds' : 'Similar sounds'}</p>}
             {results.sounds.slice(0, QUICK_SOUNDS).map((sound) => (
               <button key={sound.id} type="button" class="option" role="option" aria-selected="false" onClick$={() => go(soundPath(sound.id))}>
                 <SoundThumb sound={sound} size="sm" />

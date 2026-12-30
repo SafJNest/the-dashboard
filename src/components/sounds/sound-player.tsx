@@ -5,6 +5,7 @@ export interface PlayerState {
   playing: boolean;
   loading: boolean;
   ended: boolean;
+  progress: number;
   failed: string | null;
 }
 
@@ -23,7 +24,7 @@ export const SoundPlayer = component$(() => {
   const files = useSignal<NoSerialize<Map<string, Promise<Blob | null>>>>();
   const objectUrl = useSignal<string | null>(null);
   const attempt = useSignal(0);
-  const state = useStore<PlayerState>({ soundId: null, playing: false, loading: false, ended: false, failed: null });
+  const state = useStore<PlayerState>({ soundId: null, playing: false, loading: false, ended: false, progress: 0, failed: null });
 
   const download$ = $((url: string) => {
     const cache = files.value ?? new Map<string, Promise<Blob | null>>();
@@ -61,6 +62,7 @@ export const SoundPlayer = component$(() => {
     state.soundId = soundId;
     state.loading = true;
     state.ended = false;
+    state.progress = 0;
     state.failed = null;
     const blob = await download$(url);
     if ( ticket !== attempt.value ) { return; }
@@ -114,8 +116,10 @@ export const SoundPlayer = component$(() => {
         }}
         onPause$={() => (state.playing = false)}
         onWaiting$={() => (state.loading = state.soundId !== null)}
+        onTimeUpdate$={(_, element) => (state.progress = element.duration > 0 ? element.currentTime / element.duration : 0)}
         onEnded$={() => {
           state.playing = false;
+          state.progress = 0;
           state.ended = true;
         }}
         onError$={() => {

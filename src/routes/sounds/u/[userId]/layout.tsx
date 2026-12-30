@@ -5,10 +5,10 @@ import { searchSounds } from '../../../../components/catalog/catalog-server';
 import { CreatorSkeleton, RowsSkeleton } from '../../../../components/catalog/catalog-states';
 import { CopyLink } from '../../../../components/catalog/copy-buttons';
 import { neighbours, PanelBar } from '../../../../components/catalog/panel-bar';
+import { PlayerDockContext } from '../../../../components/catalog/player-dock';
 import { PersonAvatar, SoundRow } from '../../../../components/catalog/sound-items';
 import { Icon } from '../../../../components/dashboard/icons';
 import { LoadError } from '../../../../components/sounds/library-states';
-import { SoundPlayerContext } from '../../../../components/sounds/sound-player';
 import { apiError, isDocumentRequest, loadFailure, loaderResolver } from '../../../../lib/beebot.server';
 import { CatalogClient } from '../../../../lib/beebot/catalog.server';
 import { CATALOG_SORT_LABELS, creatorPath, likeShare, NOT_FOUND_STATUS, SOUNDS_PATH, USER_ID, type CatalogSort, type SoundCard } from '../../../../lib/catalog';
@@ -151,7 +151,7 @@ export default component$(() => {
   const viewer = peekValue(useViewer());
   const loader = useCreator();
   const search = useContext(SearchContext);
-  const player = useContext(SoundPlayerContext);
+  const dock = useContext(PlayerDockContext);
   const location = useLocation();
   const navigate = useNavigate();
   const userId = location.params.userId;
@@ -165,7 +165,7 @@ export default component$(() => {
 
   const play = $(async (sound: SoundCard) => {
     search.preview = sound;
-    await Promise.all([player.toggle$(sound.id, sound.audioUrl), navigate(`${home}/${sound.id}/`, { scroll: false })]);
+    await Promise.all([dock.play$(sound), navigate(`${home}/${sound.id}/`, { scroll: false })]);
   });
 
   return (
