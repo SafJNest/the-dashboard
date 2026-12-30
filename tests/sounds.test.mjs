@@ -244,12 +244,13 @@ test('the account carries the linked summoners and saves their order', async (t)
   t.mock.method(globalThis, 'fetch', async () => Response.json(me));
   assert.deepEqual((await new BeebotClient(sessionEvent()).account()).data.riotAccounts.map(({ puuid }) => puuid), ['a', 'b']);
   t.mock.method(globalThis, 'fetch', async (url, options) => {
-    assert.equal(url, 'https://api.safjnest.com/beebot/me/lol/account/order');
-    assert.equal(options.method, 'PUT');
-    assert.deepEqual(JSON.parse(options.body), { puuids: ['b', 'a'] });
-    return Response.json([summoner('b'), summoner('a')]);
+    assert.equal(url, 'https://api.safjnest.com/beebot/me/settings');
+    assert.equal(options.method, 'POST');
+    assert.deepEqual(JSON.parse(options.body), { riotAccounts: ['b', 'a'] });
+    return Response.json({ greets: {}, riotAccounts: { status: 'ok', errors: [] } });
   });
-  assert.deepEqual((await new BeebotClient(sessionEvent()).sortRiotAccounts(['b', 'a'])).data.map(({ puuid }) => puuid), ['b', 'a']);
-  t.mock.method(globalThis, 'fetch', async () => Response.json({ code: 'accounts_changed', message: 'changed' }, { status: 409 }));
-  assert.match((await new BeebotClient(sessionEvent()).sortRiotAccounts(['b'])).message, /accounts have changed/);
+  assert.deepEqual((await new BeebotClient(sessionEvent()).sortRiotAccounts(['b', 'a'])).data, { ok: true, errors: [] });
+  const errors = [{ field: 'riotAccounts', code: 'accounts_changed', message: 'changed' }];
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ greets: {}, riotAccounts: { status: 'error', errors } }));
+  assert.deepEqual((await new BeebotClient(sessionEvent()).sortRiotAccounts(['b'])).data, { ok: false, errors });
 });

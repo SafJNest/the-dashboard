@@ -208,7 +208,12 @@ export interface FieldError {
 
 export type Greets = Record<string, Sound>;
 export type GreetChanges = Record<string, string | null>;
-export type GreetResults = Record<string, { ok: boolean; errors: FieldError[] }>;
+export interface SettingResult {
+  ok: boolean;
+  errors: FieldError[];
+}
+
+export type GreetResults = Record<string, SettingResult>;
 
 type Json = Record<string, unknown>;
 
@@ -515,15 +520,20 @@ function parseFieldError(value: unknown): FieldError | null {
   return error && message ? { field: text(error.field) ?? '', code: text(error.code) ?? 'unknown', message } : null;
 }
 
+export function parseSettingResult(value: unknown): SettingResult | null {
+  const result = object(value);
+  const errors = list(result?.errors, parseFieldError);
+  return result && errors ? { ok: result.status === 'ok', errors } : null;
+}
+
 export function parseGreetResults(value: unknown): GreetResults | null {
   const entries = object(object(value)?.greets);
   if (!entries) return null;
   const results: GreetResults = {};
   for (const [key, entry] of Object.entries(entries)) {
-    const result = object(entry);
-    const errors = list(result?.errors, parseFieldError);
-    if (!result || !errors) return null;
-    results[key] = { ok: result.status === 'ok', errors };
+    const result = parseSettingResult(entry);
+    if (!result) return null;
+    results[key] = result;
   }
   return results;
 }

@@ -1,9 +1,25 @@
 import { $, component$, sync$, useComputed$, useSignal } from '@qwik.dev/core';
 import { Form } from '@qwik.dev/router';
-import { RiotAccounts } from '../../lib/riot-accounts';
+import { RiotAccounts, type RiotAccount } from '../../lib/riot-accounts';
+import { formatCompact } from '../../lib/sound-stats';
 import { useAccount, useSortRiotAccounts } from '../../routes/dashboard/layout';
 import { Icon } from './icons';
 import { SaveDock } from './save-dock';
+
+function RiotAccountRank({ rank, flexRank }: Pick<RiotAccount, 'rank' | 'flexRank'>) {
+  const shown = rank ?? flexRank;
+  const queue = !rank && flexRank ? 'Flex' : 'Solo/Duo';
+  return (
+    <span class="riot-accounts__rank">
+      <img src={RiotAccounts.emblemUrl(shown)} alt="" width={44} height={44} draggable={false} />
+      <span class="riot-accounts__text">
+        <span class="riot-accounts__tier">{RiotAccounts.rankLabel(shown)}</span>
+        <span class="caption">{shown ? RiotAccounts.rankDetail(shown) : 'No ranked games'}</span>
+        {shown && <span class="caption">{queue}</span>}
+      </span>
+    </span>
+  );
+}
 
 export const RiotAccountList = component$(() => {
   const account = useAccount();
@@ -48,10 +64,20 @@ export const RiotAccountList = component$(() => {
               onDragEnd$={() => (dragged.value = null)}
             >
               <input type="hidden" name="puuids[]" value={item.puuid} />
+              <span class="riot-accounts__icon">
+                {item.icon !== null && <img src={RiotAccounts.iconUrl(item.icon)} alt="" width={52} height={52} loading="lazy" draggable={false} />}
+                {!!item.level && <span class="riot-accounts__level" aria-label={`Level ${item.level}`}>{item.level}</span>}
+              </span>
               <span class="riot-accounts__text">
                 {url ? <a href={url} class="riot-accounts__name" target="_blank" rel="noopener" draggable={false}>{name}</a> : <span class="riot-accounts__name">{name}</span>}
-                <span class="caption">{RiotAccounts.regionLabel(item.region)} · {RiotAccounts.rankLabel(item.rank)}</span>
+                <span class="riot-accounts__meta">
+                  <span class="caption">{RiotAccounts.regionLabel(item.region)}</span>
+                  {item.masteries.map(({ championId, level, points }) => (
+                    <img key={championId} class="riot-accounts__champion" src={RiotAccounts.championUrl(championId)} alt="" title={`Mastery ${level} · ${formatCompact(points)} points`} width={22} height={22} loading="lazy" draggable={false} />
+                  ))}
+                </span>
               </span>
+              <RiotAccountRank rank={item.rank} flexRank={item.flexRank} />
               {isSortable && (
                 <span class="riot-accounts__moves">
                   <button type="button" class="button button--ghost button--sm" aria-label={`Move ${name} up`} disabled={index === 0 || save.isRunning} onClick$={() => move(index, index - 1)}>

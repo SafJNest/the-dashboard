@@ -9,6 +9,7 @@ import {
   parseGuildSoundLibrary,
   parseMySoundAnalytics,
   parseMySoundLibrary,
+  parseSettingResult,
   parseSound,
   parseSoundAnalytics,
   type GreetChanges,
@@ -19,6 +20,7 @@ import {
   type MySoundAnalytics,
   type MySoundLibrary,
   type Period,
+  type SettingResult,
   type Sound,
   type SoundAnalytics,
   type SoundPatch,
@@ -56,8 +58,8 @@ export class BeebotClient {
     });
   }
 
-  sortRiotAccounts(puuids: string[]): Promise<ClientResult<RiotAccount[]>> {
-    return this.send('PUT', ENDPOINTS.meRiotOrder, { puuids }, RiotAccounts.parseList);
+  sortRiotAccounts(puuids: string[]): Promise<ClientResult<SettingResult>> {
+    return this.send('POST', ENDPOINTS.meSettings, { riotAccounts: puuids }, (data) => parseSettingResult((data as { riotAccounts?: unknown } | null)?.riotAccounts));
   }
 
   saveGreets(greets: GreetChanges): Promise<ClientResult<GreetResults>> {

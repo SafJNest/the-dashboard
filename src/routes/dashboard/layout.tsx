@@ -60,7 +60,9 @@ export const useSortRiotAccounts = routeAction$(async (form, event): Promise<{ o
   const puuids = RiotAccounts.readPuuids(form.puuids);
   if ( !puuids.length ) { return { ok: false, message: 'This order is not valid.' }; }
   const result = await new BeebotClient(event).sortRiotAccounts(puuids);
-  return result.ok ? { ok: true, message: null } : { ok: false, message: `${result.message} The order was not saved.` };
+  if ( !result.ok ) { return { ok: false, message: `${result.message} The order was not saved.` }; }
+  const hasChanged = result.data.errors.some(({ code }) => code === 'accounts_changed');
+  return { ok: result.data.ok, message: result.data.ok ? null : hasChanged ? RiotAccounts.CHANGED : RiotAccounts.NOT_SAVED };
 }, { invalidate: [useAccount] });
 
 const focusRequest = { href: '', page: false, done: true };

@@ -1218,10 +1218,12 @@
 .riot-accounts {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: var(--bb-space-3);
 }
 
 .riot-accounts__list {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   margin: 0;
@@ -1230,10 +1232,15 @@
 }
 
 .riot-accounts__row {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 9.5rem auto;
   align-items: center;
-  gap: var(--bb-space-3);
-  padding-block: var(--bb-space-2);
+  gap: var(--bb-space-2) var(--bb-space-3);
+  padding-block: var(--bb-space-3);
+}
+
+.riot-accounts__row + .riot-accounts__row {
+  border-top: 1px solid var(--bb-border-muted);
 }
 
 .riot-accounts__row[draggable="true"] {
@@ -1244,9 +1251,38 @@
   opacity: 0.5;
 }
 
+.riot-accounts__icon {
+  position: relative;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: var(--bb-space-2);
+  border-radius: var(--bb-radius-control);
+  background: var(--bb-bg-active);
+}
+
+.riot-accounts__icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.riot-accounts__level {
+  position: absolute;
+  bottom: -0.5rem;
+  left: 50%;
+  padding: 0.125rem 0.375rem;
+  border: 1px solid var(--bb-border-strong);
+  border-radius: var(--bb-radius-part);
+  background: var(--bb-bg-raised);
+  color: var(--bb-fg-default);
+  font: var(--bb-weight-medium) var(--bb-text-xs) / 1 var(--bb-font-ui);
+  transform: translateX(-50%);
+}
+
 .riot-accounts__text {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: var(--bb-space-1);
   min-width: 0;
@@ -1255,18 +1291,71 @@
 .riot-accounts__name {
   overflow: hidden;
   color: var(--bb-fg-default);
-  font-weight: var(--bb-weight-medium);
+  font-weight: var(--bb-weight-semibold);
+  text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+a.riot-accounts__name:hover {
+  color: var(--bb-fg-accent);
+}
+
+.riot-accounts__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--bb-space-1);
+}
+
+.riot-accounts__meta .caption {
+  margin-inline-end: var(--bb-space-1);
+}
+
+.riot-accounts__champion {
+  border-radius: 50%;
+  background: var(--bb-bg-active);
+}
+
+.riot-accounts__rank {
+  display: flex;
+  align-items: center;
+  gap: var(--bb-space-2);
+}
+
+.riot-accounts__rank img {
+  flex: none;
+  object-fit: contain;
+}
+
+.riot-accounts__tier {
+  font-size: var(--bb-text-sm);
+  font-weight: var(--bb-weight-medium);
+}
+
 .riot-accounts__moves {
   display: flex;
-  flex: none;
+  flex-direction: column;
 }
 
 .riot-accounts__moves .button {
+  --button-height: 1.75rem;
   --button-padding: var(--bb-space-2);
+}
+
+@container (width < 27rem) {
+  .riot-accounts__row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .riot-accounts__rank {
+    grid-row: 2;
+    grid-column: 2;
+  }
+
+  .riot-accounts__moves {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+  }
 }
 
 .upload__form {

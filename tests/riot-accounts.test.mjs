@@ -14,12 +14,17 @@ async function load(path, replacements = {}) {
 const sounds = await load('../src/lib/sounds.ts');
 const { RiotAccounts } = (await load('../src/lib/riot-accounts.ts', { "'./sounds'": JSON.stringify(sounds.url) })).module;
 
-const raw = { puuid: 'a', riotId: 'Sun-yx#EU W', region: 'EUW1', rank: { tier: 'GOLD_II', lp: 54, wins: 10, losses: 8 }, tracking: true };
+const raw = { puuid: 'a', riotId: 'Sun-yx#EU W', region: 'EUW1', level: 312, icon: 29, rank: { tier: 'GOLD_II', lp: 54, wins: 10, losses: 8 }, flexRank: null, masteries: [{ championId: 201, level: 12, points: 250000 }], tracking: true };
 const accounts = ['a', 'b', 'c'].map((puuid) => RiotAccounts.parse({ ...raw, puuid }));
 const ids = (items) => items.map(({ puuid }) => puuid);
 
 test('linked summoners keep only what the profile shows', () => {
-  assert.deepEqual(RiotAccounts.parse(raw), { puuid: 'a', riotId: 'Sun-yx#EU W', region: 'EUW1', rank: { tier: 'GOLD_II', lp: 54 } });
+  assert.deepEqual(RiotAccounts.parse(raw), {
+    puuid: 'a', riotId: 'Sun-yx#EU W', region: 'EUW1', level: 312, icon: 29,
+    rank: { tier: 'GOLD_II', lp: 54, wins: 10, losses: 8 }, flexRank: null, masteries: [{ championId: 201, level: 12, points: 250000 }],
+  });
+  const old = RiotAccounts.parse({ puuid: 'a', riotId: 'A#B', region: 'EUW1', rank: null, tracking: false });
+  assert.deepEqual([old.icon, old.level, old.flexRank, old.masteries], [null, null, null, []]);
   assert.equal(RiotAccounts.parse({ ...raw, rank: null }).rank, null);
   assert.equal(RiotAccounts.parse({ ...raw, rank: { tier: 'UNRANKED', lp: 0 } }).rank, null);
   assert.equal(RiotAccounts.parse({ ...raw, puuid: undefined }), null);
@@ -33,9 +38,13 @@ test('profile links escape the Riot ID and need both parts', () => {
 });
 
 test('ranks and regions are readable', () => {
-  assert.equal(RiotAccounts.rankLabel({ tier: 'GOLD_II', lp: 54 }), 'Gold II · 54 LP');
-  assert.equal(RiotAccounts.rankLabel({ tier: 'MASTER_I', lp: 210 }), 'Master · 210 LP');
+  assert.equal(RiotAccounts.rankLabel({ tier: 'GOLD_II', lp: 54 }), 'Gold II');
+  assert.equal(RiotAccounts.rankLabel({ tier: 'MASTER_I', lp: 210 }), 'Master');
   assert.equal(RiotAccounts.rankLabel(null), 'Unranked');
+  assert.equal(RiotAccounts.rankDetail({ tier: 'GOLD_II', lp: 54, wins: 10, losses: 8 }), '54 LP · 56% WR');
+  assert.equal(RiotAccounts.rankDetail({ tier: 'GOLD_II', lp: 54, wins: 0, losses: 0 }), '54 LP');
+  assert.equal(RiotAccounts.emblemUrl({ tier: 'GRANDMASTER_I' }), '/ranks/grandmaster.png');
+  assert.equal(RiotAccounts.emblemUrl(null), '/ranks/unranked.png');
   assert.equal(RiotAccounts.regionLabel('EUW1'), 'EUW');
   assert.equal(RiotAccounts.regionLabel('EUN1'), 'EUNE');
 });

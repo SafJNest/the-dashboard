@@ -1,20 +1,35 @@
-import { count, list, object, text } from './sounds';
+import { count, list, number, object, text } from './sounds';
 
 export interface RiotRank {
   tier: string;
   lp: number;
+  wins: number;
+  losses: number;
+}
+
+export interface RiotMastery {
+  championId: number;
+  level: number;
+  points: number;
 }
 
 export interface RiotAccount {
   puuid: string;
   riotId: string | null;
   region: string;
+  level: number | null;
+  icon: number | null;
   rank: RiotRank | null;
+  flexRank: RiotRank | null;
+  masteries: RiotMastery[];
 }
 
 export class RiotAccounts {
   static readonly SITE = 'https://iodid.xyz';
+  static readonly ASSETS = 'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1';
   static readonly LINK_COMMAND = '/summoner link';
+  static readonly CHANGED = 'Your linked accounts have changed. Check the list and try again.';
+  static readonly NOT_SAVED = 'The order was not saved. Please try again.';
   static readonly UNRANKED = 'UNRANKED';
   static readonly APEX_TIERS = ['MASTER', 'GRANDMASTER', 'CHALLENGER'];
   static readonly REGION_LABELS: Record<string, string> = { EUN1: 'EUNE', LA1: 'LAN', LA2: 'LAS', OC1: 'OCE' };
@@ -24,9 +39,30 @@ export class RiotAccounts {
     const puuid = text(account?.puuid);
     const region = text(account?.region);
     if ( !account || !puuid || !region ) { return null; }
-    const rank = object(account.rank);
+    return {
+      puuid,
+      riotId: text(account.riotId) || null,
+      region,
+      level: number(account.level),
+      icon: number(account.icon),
+      rank: RiotAccounts.parseRank(account.rank),
+      flexRank: RiotAccounts.parseRank(account.flexRank),
+      masteries: list(account.masteries, RiotAccounts.parseMastery) ?? [],
+    };
+  }
+
+  static parseRank(value: unknown): RiotRank | null {
+    const rank = object(value);
     const tier = text(rank?.tier);
-    return { puuid, riotId: text(account.riotId) || null, region, rank: tier && tier !== RiotAccounts.UNRANKED ? { tier, lp: count(rank?.lp) } : null };
+    if ( !rank || !tier || tier === RiotAccounts.UNRANKED ) { return null; }
+    return { tier, lp: count(rank.lp), wins: count(rank.wins), losses: count(rank.losses) };
+  }
+
+  static parseMastery(value: unknown): RiotMastery | null {
+    const mastery = object(value);
+    const championId = number(mastery?.championId);
+    if ( !mastery || championId === null ) { return null; }
+    return { championId, level: count(mastery.level), points: count(mastery.points) };
   }
 
   static parseList(value: unknown) {
@@ -48,7 +84,24 @@ export class RiotAccounts {
     const [tier, division] = rank.tier.split('_');
     const name = tier.charAt(0) + tier.slice(1).toLowerCase();
     const isApex = RiotAccounts.APEX_TIERS.includes(tier);
-    return `${name}${division && !isApex ? ` ${division}` : ''} · ${rank.lp} LP`;
+    return division && !isApex ? `${name} ${division}` : name;
+  }
+
+  static rankDetail({ lp, wins, losses }: RiotRank) {
+    const games = wins + losses;
+    return games ? `${lp} LP · ${Math.round((wins * 100) / games)}% WR` : `${lp} LP`;
+  }
+
+  static emblemUrl(rank: RiotRank | null) {
+    return `/ranks/${rank ? rank.tier.split('_')[0].toLowerCase() : 'unranked'}.png`;
+  }
+
+  static iconUrl(icon: number) {
+    return `${RiotAccounts.ASSETS}/profile-icons/${icon}.jpg`;
+  }
+
+  static championUrl(championId: number) {
+    return `${RiotAccounts.ASSETS}/champion-icons/${championId}.png`;
   }
 
   static profileUrl({ riotId, region }: RiotAccount) {
