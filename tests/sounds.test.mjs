@@ -18,9 +18,11 @@ const endpoints = await load('../src/lib/beebot/endpoints.ts');
 const helper = await load('../src/lib/beebot.server.ts');
 const guild = await load('../src/lib/guild.ts');
 const soundboards = await load('../src/lib/soundboards.ts', { "'./sounds'": JSON.stringify(sounds.url) });
+const riotAccounts = await load('../src/lib/riot-accounts.ts', { "'./sounds'": JSON.stringify(sounds.url) });
 const { BeebotClient } = (await load('../src/lib/beebot/client.server.ts', {
   "'../beebot.server'": JSON.stringify(helper.url),
   "'../guild'": JSON.stringify(guild.url),
+  "'../riot-accounts'": JSON.stringify(riotAccounts.url),
   "'../sounds'": JSON.stringify(sounds.url),
   "'../soundboards'": JSON.stringify(soundboards.url),
   "'./endpoints'": JSON.stringify(endpoints.url),
@@ -234,4 +236,20 @@ test('the client manages soundboards by id and reports errors', async (t) => {
   assert.equal((await client.guildSoundboard('123', '9')).data.board.id, '9');
   assert.equal(calls[2].url, 'https://api.safjnest.com/beebot/guilds/123/soundboards/9');
   assert.equal((await client.soundboard('10')).message, Soundboards.NOT_FOUND);
+});
+
+test('the account carries the linked summoners and saves their order', async (t) => {
+  const summoner = (puuid) => ({ puuid, riotId: `${puuid}#EUW`, region: 'EUW1', rank: null, tracking: false });
+  const me = { user: { id: '42', username: 'tester', globalName: null, avatarUrl: null }, servers: [], greets: {}, riotAccounts: [summoner('a'), summoner('b')] };
+  t.mock.method(globalThis, 'fetch', async () => Response.json(me));
+  assert.deepEqual((await new BeebotClient(sessionEvent()).account()).data.riotAccounts.map(({ puuid }) => puuid), ['a', 'b']);
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, 'https://api.safjnest.com/beebot/me/lol/account/order');
+    assert.equal(options.method, 'PUT');
+    assert.deepEqual(JSON.parse(options.body), { puuids: ['b', 'a'] });
+    return Response.json([summoner('b'), summoner('a')]);
+  });
+  assert.deepEqual((await new BeebotClient(sessionEvent()).sortRiotAccounts(['b', 'a'])).data.map(({ puuid }) => puuid), ['b', 'a']);
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ code: 'accounts_changed', message: 'changed' }, { status: 409 }));
+  assert.match((await new BeebotClient(sessionEvent()).sortRiotAccounts(['b'])).message, /accounts have changed/);
 });

@@ -19,6 +19,7 @@ const FAILURE_MESSAGES: Record<string, string> = {
   guild_forbidden: "Access denied. You don't have permission to manage this server.",
   guild_not_found: GUILD_NOT_AVAILABLE,
   duplicate_soundboard_name: 'You already have a soundboard with this name.',
+  accounts_changed: 'Your linked accounts have changed. Check the list and try again.',
   soundboard_full: 'This soundboard is full. Remove a sound before adding another.',
 };
 

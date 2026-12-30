@@ -8,6 +8,7 @@ import type { DashboardGuild, DashboardUser } from '../../components/dashboard/s
 import { apiError, loginRedirect, SESSION_COOKIE } from '../../lib/beebot.server';
 import { BeebotClient } from '../../lib/beebot/client.server';
 import { pageKey } from '../../lib/dashboard-path';
+import { RiotAccounts, type RiotAccount } from '../../lib/riot-accounts';
 import { NOINDEX } from '../../lib/seo';
 import { GLOBAL_GREET, GUILD_ID, SOUND_ID, type FieldError, type Greets } from '../../lib/sounds';
 import styles from './dashboard.css?inline';
@@ -23,11 +24,12 @@ export const head: DocumentHead = { meta: [NOINDEX] };
 export const useAccount = routeLoader$(async (event) => {
   const result = await new BeebotClient(event).account();
   if (!result.ok) throw apiError(event, result);
-  const { user, servers, greets } = result.data;
-  const account: { user: DashboardUser; guilds: DashboardGuild[]; greets: Greets } = {
+  const { user, servers, greets, riotAccounts } = result.data;
+  const account: { user: DashboardUser; guilds: DashboardGuild[]; greets: Greets; riotAccounts: RiotAccount[] } = {
     user: { id: user.id, name: user.globalName || user.username, avatarUrl: user.avatarUrl },
     guilds: servers,
     greets,
+    riotAccounts,
   };
   return account;
 }, { search: [], serializationStrategy: 'always', cacheControl: { private: true, maxAge: 300 } });
@@ -52,6 +54,13 @@ export const useSaveGreet = routeAction$(async (form, event): Promise<GreetResul
   const entry = result.data[key];
   if (!entry) return { key, target, ok: false, errors: [], message: 'The greet was not saved. Please try again.' };
   return { key, target, ok: entry.ok, errors: entry.errors, message: entry.ok ? null : 'The greet was not saved.' };
+}, { invalidate: [useAccount] });
+
+export const useSortRiotAccounts = routeAction$(async (form, event): Promise<{ ok: boolean; message: string | null }> => {
+  const puuids = RiotAccounts.readPuuids(form.puuids);
+  if ( !puuids.length ) { return { ok: false, message: 'This order is not valid.' }; }
+  const result = await new BeebotClient(event).sortRiotAccounts(puuids);
+  return result.ok ? { ok: true, message: null } : { ok: false, message: `${result.message} The order was not saved.` };
 }, { invalidate: [useAccount] });
 
 const focusRequest = { href: '', page: false, done: true };

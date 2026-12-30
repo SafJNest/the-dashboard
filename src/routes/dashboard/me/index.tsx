@@ -4,6 +4,7 @@ import { RowsSkeleton } from '../../../components/catalog/catalog-states';
 import { SoundRow } from '../../../components/catalog/sound-items';
 import { GuildAvatar } from '../../../components/dashboard/guild-avatar';
 import { Icon } from '../../../components/dashboard/icons';
+import { RiotAccountList } from '../../../components/dashboard/riot-account-list';
 import { LoadError } from '../../../components/sounds/library-states';
 import { SoundPlayer, SoundPlayerContext } from '../../../components/sounds/sound-player';
 import { toSoundCard, type SoundCard } from '../../../lib/catalog';
@@ -67,6 +68,14 @@ export default component$(() => {
         <section class="card settings-card" aria-labelledby="profile-accounts">
           <h2 id="profile-accounts" class="chart-block__title">Linked accounts</h2>
           <p class="hint">Signed in with Discord.</p>
+          <section class="profile__service" aria-labelledby="profile-lol">
+            <h3 id="profile-lol" class="label">League of Legends</h3>
+            <RiotAccountList />
+          </section>
+          <section class="profile__service" aria-labelledby="profile-spotify">
+            <h3 id="profile-spotify" class="label">Spotify</h3>
+            <p class="caption">Work in progress</p>
+          </section>
           <span class="catalog-soon">
             <button type="button" class="button button--secondary button--sm" disabled title="Coming soon">Link an account</button>
             <span class="badge">Coming soon</span>

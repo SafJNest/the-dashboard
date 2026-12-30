@@ -3,6 +3,7 @@ const segment = (id: string) => encodeURIComponent(id);
 export const ENDPOINTS = {
   me: '/me',
   meSettings: '/me/settings',
+  meRiotOrder: '/me/lol/account/order',
   guild: (guildId: string) => `/guilds/${segment(guildId)}`,
   guildSettings: (guildId: string) => `/guilds/${segment(guildId)}/settings`,
   twitchLookup: (guildId: string) => `/guilds/${segment(guildId)}/alerts/twitch/lookup`,

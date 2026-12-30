@@ -1204,6 +1204,71 @@
   gap: var(--bb-space-3);
 }
 
+.profile__service {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bb-space-2);
+}
+
+.profile__service + .profile__service {
+  padding-top: var(--bb-space-5);
+  border-top: 1px solid var(--bb-border-muted);
+}
+
+.riot-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bb-space-3);
+}
+
+.riot-accounts__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.riot-accounts__row {
+  display: flex;
+  align-items: center;
+  gap: var(--bb-space-3);
+  padding-block: var(--bb-space-2);
+}
+
+.riot-accounts__row[draggable="true"] {
+  cursor: grab;
+}
+
+.riot-accounts__row--dragged {
+  opacity: 0.5;
+}
+
+.riot-accounts__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--bb-space-1);
+  min-width: 0;
+}
+
+.riot-accounts__name {
+  overflow: hidden;
+  color: var(--bb-fg-default);
+  font-weight: var(--bb-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.riot-accounts__moves {
+  display: flex;
+  flex: none;
+}
+
+.riot-accounts__moves .button {
+  --button-padding: var(--bb-space-2);
+}
+
 .upload__form {
   flex-direction: column;
   align-items: stretch;

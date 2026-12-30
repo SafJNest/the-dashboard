@@ -1,6 +1,7 @@
 import type { RequestEvent } from '@qwik.dev/router';
 import { INVALID_RESPONSE, parseMe, sessionFetch, type ApiFailure, type Me } from '../beebot.server';
 import { parseGuild, type Guild } from '../guild';
+import { RiotAccounts, type RiotAccount } from '../riot-accounts';
 import {
   parseGreetResults,
   parseGreets,
@@ -32,6 +33,7 @@ export type ClientResult<T> = { ok: true; data: T } | ApiFailure;
 
 export interface Account extends Me {
   greets: Greets;
+  riotAccounts: RiotAccount[];
 }
 
 export const SOUND_NOT_FOUND = "This sound doesn't exist, or you can't see it.";
@@ -47,9 +49,15 @@ export class BeebotClient {
   account() {
     return this.read(ENDPOINTS.me, (data) => {
       const me = parseMe(data);
-      const greets = parseGreets((data as { greets?: unknown } | null)?.greets);
-      return me && greets ? { ...me, greets } : null;
+      const payload = data as { greets?: unknown; riotAccounts?: unknown } | null;
+      const greets = parseGreets(payload?.greets);
+      const riotAccounts = RiotAccounts.parseList(payload?.riotAccounts);
+      return me && greets && riotAccounts ? { ...me, greets, riotAccounts } : null;
     });
+  }
+
+  sortRiotAccounts(puuids: string[]): Promise<ClientResult<RiotAccount[]>> {
+    return this.send('PUT', ENDPOINTS.meRiotOrder, { puuids }, RiotAccounts.parseList);
   }
 
   saveGreets(greets: GreetChanges): Promise<ClientResult<GreetResults>> {
